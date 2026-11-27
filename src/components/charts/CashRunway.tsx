@@ -5,13 +5,14 @@ import { inrc } from "@/lib/format";
 import { fmtDay } from "@/lib/time";
 import { useChartColors } from "@/lib/theme";
 
-export function CashRunway({ data, targets, nowLabel, deadlineLabel, height = 290 }: { data: RunwayPoint[]; targets: { label: string; value: number; emphasis?: boolean }[]; nowLabel?: string; deadlineLabel?: string; height?: number }) {
+/** `fill` lets the chart grow to the height of its container (minimum `height`). */
+export function CashRunway({ data, targets, nowLabel, deadlineLabel, height = 290, fill = false }: { data: RunwayPoint[]; targets: { label: string; value: number; emphasis?: boolean }[]; nowLabel?: string; deadlineLabel?: string; height?: number; fill?: boolean }) {
   const c = useChartColors();
   // Recharts passes the tick's own index to tickFormatter, not the data index: resolve by value.
   const dateOf = new Map(data.map((d) => [d.label, d.date]));
   const max = Math.max(...targets.map((t) => t.value), ...data.map((d) => Math.max(d.cleared ?? 0, d.committed ?? 0, d.forecast ?? 0))) * 1.08;
   return (
-    <div style={{ height }} className="w-full">
+    <div style={fill ? { flex: "1 1 auto", minHeight: height } : { height }} className="w-full">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 16, right: 14, bottom: 0, left: 0 }}>
           <defs>

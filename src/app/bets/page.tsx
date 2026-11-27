@@ -31,8 +31,8 @@ export default function BetsPage() {
   return (
     <div className="space-y-5">
       {/* Target ladder & gates */}
-      <Card>
-        <CardHeader icon={<Target />} tone="accent" title="Target ladder" description="Step 4 gates decide which target the evidence supports. Checks use live data at the simulated now." actions={<Badge tone="good" dot>Evidence supports {CASE_SHORT[m.gates.supported]}</Badge>} />
+      <Card data-tour="ladder">
+        <CardHeader icon={<Target />} tone="accent" title="Target ladder" description="A higher target is adopted only when its checks pass. Checks use live data at the simulated date." actions={<Badge tone="good" dot>Evidence supports {CASE_SHORT[m.gates.supported]}</Badge>} />
         <div className="grid gap-px border-t border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
           {PLANNING_CASES.map((c, i) => {
             const supported = PLANNING_CASES.findIndex((x) => x.id === m.gates.supported) >= i;
@@ -84,7 +84,7 @@ export default function BetsPage() {
           const d = DECISION[b.decision];
           return (
             <motion.div key={b.campaign.id} id={`bet-${b.campaign.id}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * idx }}>
-              <Card className={cn("overflow-hidden scroll-mt-24", focus === b.campaign.id && "ring-1 ring-accent/50")}>
+              <Card data-tour={idx === 0 ? "bet-card" : undefined} className={cn("overflow-hidden scroll-mt-24", focus === b.campaign.id && "ring-1 ring-accent/50")}>
                 <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4">
                   <div className="flex min-w-0 items-start gap-3">
                     <span className="num flex size-8 shrink-0 items-center justify-center rounded-lg border border-line-2 bg-panel-2 text-[13px] font-semibold text-ink">{b.campaign.betRank}</span>
@@ -173,35 +173,37 @@ export default function BetsPage() {
         })}
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-2">
-        <Card>
-          <CardHeader icon={<ListOrdered />} title="Prioritisation · plan vs live" description="Score = 60% incremental pre-opening cash (scaled to the largest bet) + 25% feasibility + 15% cash-per-rupee band." />
-          <table className="w-full text-[12.5px]">
-            <thead>
-              <tr className="border-y border-line bg-panel-2 text-left text-[11.5px] text-ink-3">
-                <th className="px-4 py-2 font-medium">Live rank</th>
-                <th className="px-4 py-2 font-medium">Bet</th>
-                <th className="px-4 py-2 text-right font-medium">Plan score</th>
-                <th className="px-4 py-2 text-right font-medium">Live score</th>
-                <th className="px-4 py-2 text-right font-medium">Expected cash</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ranked.map((b, i) => (
-                <tr key={b.campaign.id} className="border-b border-line last:border-0">
-                  <td className="px-4 py-2.5">
-                    <span className="num font-semibold text-ink">{i + 1}</span>
-                    {b.campaign.betRank !== i + 1 && <span className={cn("ml-1.5 text-[11px]", (b.campaign.betRank ?? 0) > i + 1 ? "text-good" : "text-bad")}>{(b.campaign.betRank ?? 0) > i + 1 ? "▲" : "▼"} was {b.campaign.betRank}</span>}
-                  </td>
-                  <td className="px-4 py-2.5 text-ink-2">{b.campaign.shortName}</td>
-                  <td className="num px-4 py-2.5 text-right text-ink-3">{b.planScore.toFixed(1)}</td>
-                  <td className="num px-4 py-2.5 text-right font-medium text-ink">{b.liveScore.toFixed(1)}</td>
-                  <td className="num px-4 py-2.5 text-right text-ink-2">{inrc(b.expectedInr)}</td>
+      <Card data-tour="prioritisation">
+        <CardHeader icon={<ListOrdered />} title="Prioritisation · plan vs live" description="Score = 60% expected cash before the cutoff (scaled to the largest campaign) + 25% feasibility + 15% cash per rupee spent." />
+        <div className="grid border-t border-line lg:grid-cols-2">
+          <div className="overflow-x-auto border-line" style={{ borderRightWidth: 1 }}>
+            <table className="w-full text-[12.5px]">
+              <thead>
+                <tr className="border-b border-line bg-panel-2 text-left text-[11.5px] text-ink-3">
+                  <th className="px-4 py-2 font-medium">Live rank</th>
+                  <th className="px-4 py-2 font-medium">Bet</th>
+                  <th className="px-4 py-2 text-right font-medium">Plan score</th>
+                  <th className="px-4 py-2 text-right font-medium">Live score</th>
+                  <th className="px-4 py-2 text-right font-medium">Expected cash</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="border-t border-line px-4 py-3">
+              </thead>
+              <tbody>
+                {ranked.map((b, i) => (
+                  <tr key={b.campaign.id} className="border-b border-line last:border-0">
+                    <td className="px-4 py-2.5">
+                      <span className="num font-semibold text-ink">{i + 1}</span>
+                      {b.campaign.betRank !== i + 1 && <span className={cn("ml-1.5 text-[11px]", (b.campaign.betRank ?? 0) > i + 1 ? "text-good" : "text-bad")}>{(b.campaign.betRank ?? 0) > i + 1 ? "▲" : "▼"} was {b.campaign.betRank}</span>}
+                    </td>
+                    <td className="px-4 py-2.5 text-ink-2">{b.campaign.shortName}</td>
+                    <td className="num px-4 py-2.5 text-right text-ink-3">{b.planScore.toFixed(1)}</td>
+                    <td className="num px-4 py-2.5 text-right font-medium text-ink">{b.liveScore.toFixed(1)}</td>
+                    <td className="num px-4 py-2.5 text-right text-ink-2">{inrc(b.expectedInr)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="px-4 py-3">
             <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.06em] text-ink-3"><Ban className="size-3.5" />Deprioritised or rejected</div>
             <ul className="mt-2 space-y-1.5 text-[12px] leading-snug">
               {REJECTED_IDEAS.map((r) => (
@@ -209,42 +211,42 @@ export default function BetsPage() {
               ))}
             </ul>
           </div>
-        </Card>
+        </div>
+      </Card>
 
-        <Card>
-          <CardHeader icon={<Route />} title="Lane performance vs plan" description={`Stage conversion against the Step 4 rates · compared to the ${CASE_SHORT[db.settings.focusTarget].toLowerCase()} case.`} />
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-[12.5px]">
-              <thead>
-                <tr className="border-y border-line bg-panel-2 text-left text-[11.5px] text-ink-3">
-                  <th className="px-4 py-2 font-medium">Lane</th>
-                  {(["approached", "positives", "meetings", "proposals", "signed"] as StageKey[]).map((s) => <th key={s} className="px-2 py-2 text-right font-medium">{STAGE_LABEL[s].split(" ")[0]}</th>)}
-                  <th className="px-4 py-2 font-medium">Bottleneck</th>
-                </tr>
-              </thead>
-              <tbody>
-                {m.lanes.map((l) => (
-                  <tr key={l.lane.id} className="border-b border-line last:border-0">
-                    <td className="whitespace-nowrap px-4 py-2.5 text-ink-2">{l.lane.label}</td>
-                    {(["approached", "positives", "meetings", "proposals", "signed"] as StageKey[]).map((s) => (
-                      <td key={s} className="px-2 py-2.5 text-right">
-                        <div className="num font-medium text-ink">{l.actual[s]}</div>
-                        <div className="num text-[10.5px] text-ink-3">/{Math.round(l.plan[s] * 10) / 10}</div>
-                      </td>
-                    ))}
-                    <td className="px-4 py-2.5 text-[12px]">
-                      {l.bottleneck ? <Badge tone={l.bottleneck.ratio < 0.7 ? "warn" : "neutral"}>{STAGE_LABEL[l.bottleneck.stage]} · {pct(l.bottleneck.ratio)} of plan rate</Badge> : <span className="text-ink-3">On plan</span>}
+      <Card data-tour="lanes">
+        <CardHeader icon={<Route />} title="Lane performance vs plan" description={`Conversion at each step against the planned rates · compared with the ${CASE_SHORT[db.settings.focusTarget].toLowerCase()} target.`} />
+        <div className="overflow-x-auto">
+          <table className="w-full text-[12.5px]">
+            <thead>
+              <tr className="border-y border-line bg-panel-2 text-left text-[11.5px] text-ink-3">
+                <th className="px-4 py-2 font-medium">Lane</th>
+                {(["approached", "positives", "meetings", "proposals", "signed"] as StageKey[]).map((s) => <th key={s} className="px-2 py-2 text-right font-medium">{({ approached: "Approached", positives: "Positive", meetings: "Meetings", proposals: "Proposals", signed: "Signed" } as Record<StageKey, string>)[s]}</th>)}
+                <th className="px-4 py-2 font-medium">Bottleneck</th>
+              </tr>
+            </thead>
+            <tbody>
+              {m.lanes.map((l) => (
+                <tr key={l.lane.id} className="border-b border-line last:border-0">
+                  <td className="whitespace-nowrap px-4 py-2.5 text-ink-2">{l.lane.label}</td>
+                  {(["approached", "positives", "meetings", "proposals", "signed"] as StageKey[]).map((s) => (
+                    <td key={s} className="px-2 py-2.5 text-right">
+                      <div className="num font-medium text-ink">{l.actual[s]}</div>
+                      <div className="num text-[10.5px] text-ink-3">/{Math.round(l.plan[s] * 10) / 10}</div>
                     </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      </div>
+                  ))}
+                  <td className="px-4 py-2.5 text-[12px]">
+                    {l.bottleneck ? <Badge tone={l.bottleneck.ratio < 0.7 ? "warn" : "neutral"}>{STAGE_LABEL[l.bottleneck.stage]} · {pct(l.bottleneck.ratio)} of plan rate</Badge> : <span className="text-ink-3">On plan</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
 
-      <Card>
-        <CardHeader icon={<Boxes />} title="Inventory vs caps" description="Committed = signed deals. Pipeline = open deals if they all sign (one winner per exclusive slot). Approving extras is a Step 4 gate input." />
+      <Card data-tour="inventory">
+        <CardHeader icon={<Boxes />} title="Inventory vs caps" description="Committed = signed deals. Pipeline = open deals if they all sign (one winner per exclusive slot). Approving extra inventory is one of the target checks." />
         <div className="grid gap-px border-t border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
           {m.inventory.map((u) => (
             <div key={u.key} className="bg-panel px-4 py-3.5">

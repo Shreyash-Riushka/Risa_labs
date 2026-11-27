@@ -78,6 +78,7 @@ export function DemoGuide() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 420, damping: 36 }}
+            data-tour="demo-guide"
             className="card-raised fixed bottom-4 left-4 z-[44] w-[360px] max-w-[calc(100vw-32px)] overflow-hidden lg:left-[248px]"
           >
             <div className="flex items-center gap-2 border-b border-line px-3.5 py-2.5">

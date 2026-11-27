@@ -118,7 +118,7 @@ function PanelBody({ onClose }: { onClose: () => void }) {
           <div className="text-[13.5px] font-semibold tracking-tight text-ink">Growth Copilot</div>
           <div className="flex items-center gap-1.5 text-[11px] text-ink-3">
             <Dot tone={health.loading ? "neutral" : health.configured ? "good" : "warn"} />
-            {health.loading ? "connecting…" : health.configured ? `${chat?.model ?? health.model} · reads live app data` : "not configured"}
+            {health.loading ? "connecting…" : health.configured ? "Online · answers from the app's live data" : "not configured"}
           </div>
         </div>
         <DropdownMenu.Root>
@@ -288,7 +288,6 @@ function Message({ item, chatId, onRetry }: { item: ChatItem; chatId: string; on
           {item.sources.some((s) => s === "plan") && <Badge>Plan &amp; assumptions</Badge>}
         </div>
       )}
-      {!working && item.model && <div className="mt-1.5 text-[10.5px] text-ink-3">{item.model}{item.steps ? ` · ${item.steps} model call${item.steps > 1 ? "s" : ""}` : ""}</div>}
     </div>
   );
 }

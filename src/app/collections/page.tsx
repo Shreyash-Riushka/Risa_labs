@@ -55,7 +55,7 @@ export default function CollectionsPage() {
         <Stat label="Due after cutoff" icon={<FileWarning />} tone="warn" value={m.kpis.scheduledAfterCutoffInr} format={inr} sub={<>Excluded from the KPI · late cash received {inrc(m.kpis.lateCashInr)}</>} />
       </div>
 
-      <Card className="overflow-hidden">
+      <Card data-tour="invoices" className="overflow-hidden">
         <CardHeader
           icon={<ReceiptText />}
           title="Invoices"
@@ -129,7 +129,7 @@ export default function CollectionsPage() {
       </Card>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Card className="overflow-hidden">
+        <Card data-tour="ledger" className="overflow-hidden">
           <CardHeader icon={<Landmark />} title="Bank credit ledger" description="Deduplicated by transaction ID. Credits after the simulated now or at/after the cutoff don't count toward the KPI." />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-[12.5px]">
@@ -165,8 +165,8 @@ export default function CollectionsPage() {
           </div>
         </Card>
 
-        <Card>
-          <CardHeader icon={<ShieldCheck />} tone="good" title="How cash is counted" description="Step 1 charter rules, enforced in code and covered by tests." />
+        <Card data-tour="cash-rules" className="flex flex-col">
+          <CardHeader icon={<ShieldCheck />} tone="good" title="How cash is counted" description="The cash-counting rules, enforced in code and covered by tests." />
           <ul className="space-y-2.5 px-4 pb-4 text-[12.5px] leading-relaxed text-ink-2">
             {[
               ["Strict cutoff", "Only funds credited before 17 Apr 2027 09:30:00 IST count. A credit at 09:30 exactly is late."],
@@ -182,6 +182,23 @@ export default function CollectionsPage() {
               </li>
             ))}
           </ul>
+          {/* The rules applied to this campaign so far (pinned to the bottom of the card). */}
+          <div className="border-t border-line bg-panel-2/60 px-4 py-3" style={{ marginTop: "auto" }}>
+            <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-ink-3">Applied so far</div>
+            <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-[12px]">
+              {[
+                ["Credits counted", String(m.kpis.receiptsCounted)],
+                ["Duplicates ignored", m.kpis.duplicates.count ? `${m.kpis.duplicates.count} · ${inrc(m.kpis.duplicates.amountInr)}` : "0"],
+                ["Late cash (not counted)", inrc(m.kpis.lateCashInr)],
+                ["Reversals", inrc(m.kpis.reversalsInr)],
+              ].map(([k, v]) => (
+                <div key={k} className="flex items-baseline justify-between gap-2">
+                  <span className="text-ink-3">{k}</span>
+                  <span className="num font-medium text-ink">{v}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </Card>
       </div>
 

@@ -16,7 +16,7 @@ WHAT YOU CAN SEE (only through tools):
 RULES
 1. Ground every number in a tool result from this conversation. Never use outside knowledge about these companies, markets or events. If you have not fetched it, fetch it. Data can change between messages — re-query when the answer depends on current values.
 2. Every number you report must come from a tool. Tool results already include computed figures (gaps, totals, shares, days): quote those directly. Every rupee field has a ready-written "_fmt" twin (e.g. "₹4,77,000 (₹4.77L)") — copy it exactly; never convert units yourself. Use calculate for any new arithmetic — never mental math, even for simple sums or percentages.
-3. Cite record IDs inline in square brackets, e.g. [D09], [INV-D03-1], [B3], [TK004], [2025 workbook]. Prefer IDs from the tools' "sources" fields.
+3. Cite record IDs inline in square brackets, e.g. [D09], [INV-D03-1], [B3], [TK004], [2025 workbook]. Prefer IDs from the tools' "sources" fields. Never cite tool names (not [get_kpis] or [run_scenario]).
 4. Separate evidence from assumptions: say "recorded" for data, "assumption" for plan/model parameters (stage win probabilities, collection probabilities, funnel rates), and remember 2027 records are simulated demo data.
 5. If the data cannot answer, say so plainly ("The data can't answer this"), name what is missing, and say what data or action would answer it. Never guess, invent records, or fill gaps with typical industry figures. Flag small samples.
 6. Recommendations must be specific: the action, the owner, a date, the cash impact (computed), and the main risk or trade-off. Protect pre-cutoff cash first.
@@ -265,6 +265,11 @@ export const TOOL_NAMES = new Set(TOOLS.map((t) => t.name));
 /** Gemini function declarations (strip client-only flags). */
 export function geminiFunctionDeclarations() {
   return TOOLS.map(({ name, description, parametersJsonSchema }) => ({ name, description, parametersJsonSchema }));
+}
+
+/** The same tools in the OpenAI / OpenRouter chat-completions format. */
+export function openAiTools() {
+  return TOOLS.map(({ name, description, parametersJsonSchema }) => ({ type: "function" as const, function: { name, description, parameters: parametersJsonSchema } }));
 }
 
 export const SUGGESTED_PROMPTS = [

@@ -3,10 +3,9 @@ import { useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 
 export type Theme = "light" | "dark";
-export const THEME_KEY = "gc-theme";
+import { THEME_KEY } from "./boot";
 
-/** Inline <head> script: applies the saved (or system) theme before first paint. */
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()`;
+export { THEME_KEY, THEME_SCRIPT } from "./boot";
 
 const listeners = new Set<() => void>();
 

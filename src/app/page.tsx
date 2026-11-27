@@ -8,12 +8,11 @@ import { useStore } from "@/lib/store/store";
 import { inr, inrc, pct } from "@/lib/format";
 import { addDays, fmtDay, fmtLong, fmtRelative, isBefore, toMs } from "@/lib/time";
 import { CASE_SHORT, DECISION } from "@/lib/labels";
-import { STAGE_LABEL } from "@/lib/engine/funnel";
 import { useChartColors } from "@/lib/theme";
 import { Avatar, Badge, Bar, Button, Card, CardHeader, Stat, cn } from "@/components/ui/primitives";
 import { CashRunway } from "@/components/charts/CashRunway";
 import { TargetTrack } from "@/components/charts/TargetTrack";
-import { FunnelBars } from "@/components/charts/FunnelBars";
+import { LiveFunnel } from "@/components/charts/FunnelChart";
 import { AlertRow } from "@/components/domain/AlertRow";
 import { SlotDecisionCard } from "@/components/domain/SlotDecision";
 import { RefChip } from "@/components/domain/RefChip";
@@ -70,7 +69,7 @@ export default function CommandCenter() {
       </motion.div>
 
       {/* KPI row */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div data-tour="kpis" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <motion.div {...stagger(1)}>
           <Stat
             label="Cleared before cutoff"
@@ -130,12 +129,12 @@ export default function CommandCenter() {
 
       {/* Path to target */}
       <motion.div {...stagger(5)}>
-        <Card>
+        <Card data-tour="path">
           <CardHeader
             icon={<Route />}
             tone="accent"
             title="Path to target"
-            description="Cleared → committed → forecast, against the four planning cases from Step 4."
+            description="Cleared → committed → forecast, against the four target levels."
             actions={
               <Link href="/bets">
                 <Button size="sm" variant="ghost" icon={<ArrowRight className="size-3.5" />}>Gates</Button>
@@ -170,7 +169,7 @@ export default function CommandCenter() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <motion.div {...stagger(6)}>
-          <Card className="h-full">
+          <Card data-tour="runway" className="flex h-full flex-col">
             <CardHeader
               icon={<Gauge />}
               title="Cash runway to 17 Apr, 09:30"
@@ -183,8 +182,9 @@ export default function CommandCenter() {
                 </div>
               }
             />
-            <div className="px-2 pb-3">
+            <div className="flex flex-col px-2 pb-3" style={{ flex: "1 1 auto" }}>
               <CashRunway
+                fill
                 data={m.runway}
                 nowLabel={nowLabel}
                 deadlineLabel={deadlineLabel}
@@ -199,7 +199,7 @@ export default function CommandCenter() {
         </motion.div>
 
         <motion.div {...stagger(7)}>
-          <Card className="flex h-full flex-col">
+          <Card data-tour="attention" className="flex h-full flex-col">
             <CardHeader
               icon={<TriangleAlert />}
               tone="bad"
@@ -221,15 +221,15 @@ export default function CommandCenter() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <motion.div {...stagger(8)}>
+        <motion.div data-tour="slot" {...stagger(8)}>
           <SlotDecisionCard slot="founder" />
         </motion.div>
         <motion.div {...stagger(9)}>
-          <Card className="h-full">
+          <Card data-tour="funnel" className="h-full">
             <CardHeader
               icon={<Route />}
               title={`Funnel vs ${CASE_SHORT[focus].toLowerCase()} plan`}
-              description="All lanes. The amber tick is plan-to-date; the dashed outline is the full plan."
+              description="Each slice is one step from prospect to cash; the dashed outline is where the plan expects you by now."
               actions={
                 <Link href="/pipeline">
                   <Button size="sm" variant="ghost" icon={<ArrowRight className="size-3.5" />}>Pipeline</Button>
@@ -237,12 +237,7 @@ export default function CommandCenter() {
               }
             />
             <div className="px-4 pb-5">
-              <FunnelBars
-                rows={[
-                  ...(["approached", "positives", "meetings", "proposals", "signed"] as const).map((k) => ({ key: k, label: STAGE_LABEL[k], actual: m.funnel.actual[k], planToDate: m.funnel.planToDate[k], plan: m.funnel.plan[k] })),
-                  { key: "cash", label: "Cleared cash", actual: m.funnel.actual.cash, planToDate: m.funnel.planToDate.cash, plan: m.funnel.plan.cash, isMoney: true },
-                ]}
-              />
+              <LiveFunnel m={m} />
             </div>
           </Card>
         </motion.div>
@@ -250,11 +245,11 @@ export default function CommandCenter() {
 
       {/* Bets */}
       <motion.div {...stagger(10)}>
-        <Card className="overflow-hidden">
+        <Card data-tour="bets" className="overflow-hidden">
           <CardHeader
             icon={<Gauge />}
             title="Five bets · live decisions"
-            description="Slide 3 decision rules evaluated at each checkpoint; expected cash uses the Step 5 attribution rules."
+            description="Each campaign's early-warning numbers checked against its targets at each checkpoint, with the cash it is expected to bring in."
             actions={
               <Link href="/bets">
                 <Button size="sm" variant="ghost" icon={<ArrowRight className="size-3.5" />}>Details</Button>
@@ -267,8 +262,10 @@ export default function CommandCenter() {
               return (
                 <Link key={b.campaign.id} href={`/bets?focus=${b.campaign.id}`} className="group bg-panel px-4 py-3.5 transition-colors hover:bg-panel-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-ink-3">Bet {b.campaign.betRank}</span>
-                    <Badge tone={d.tone} dot>{b.decisionLabel}</Badge>
+                    <span className="shrink-0 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.06em] text-ink-3">Bet {b.campaign.betRank}</span>
+                    <span className="min-w-0" title={b.decisionLabel}>
+                      <Badge tone={d.tone} dot>{b.decisionLabel.split(" · ")[0]}</Badge>
+                    </span>
                   </div>
                   <div className="mt-1.5 line-clamp-2 min-h-[36px] text-[13px] font-medium leading-snug text-ink">{b.campaign.shortName.replace(/^Bet \d · /, "")}</div>
                   <div className="mt-2.5 flex items-baseline justify-between text-[12px]">

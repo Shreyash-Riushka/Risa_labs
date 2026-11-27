@@ -7,7 +7,8 @@ Maximise sponsorship cash collected before CampusFest E-Summit 2027 opens (Delhi
 |---|---|
 | Strategy | *CampusFest – RISA Growth Strategy* (3-slide PDF, submitted alongside) |
 | Working product | Live link: *add after deployment*. Or run it locally in three commands ([Setup](#11-setup)) |
-| Stack | Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Gemini API |
+| Stack | Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · OpenRouter + Gemini APIs |
+| Start here | The app opens with a three-minute **product tour** (Measure → Diagnose → Decide → Execute → AI copilot). **Start here → Overview** (top of the sidebar) lists every area with links to its screens |
 
 The Growth Center is the command center the sponsorship team would run the campaign from. It measures cash against the target and diagnoses which bets are working. It recommends what to scale, change or stop, and it manages deals, invoices, receipts and tasks. An embedded AI analyst (Gemini) works only from the app's current data and turns its recommendations into tasks the user confirms.
 
@@ -62,7 +63,7 @@ The stretch case beats the 2025 benchmark of ₹20.00L. That benchmark is *confi
 
 | Brief requirement | Where in the product |
 |---|---|
-| **Measure:** complete funnel | Command center → *Funnel vs plan*; Bets & plan → lane table. Covers approached → positive reply → meeting → proposal → signed → cleared cash, per lane: actual, plan-to-date and full plan |
+| **Measure:** complete funnel | Command center → *Funnel vs plan* (a true funnel chart with the plan-to-date outline and the bottleneck flagged); Pipeline → *Accounts & funnel* (the same funnel per lane); Bets & plan → lane table. Covers approached → positive reply → meeting → proposal → signed → cleared cash, per lane: actual, plan-to-date and full plan |
 | Campaign KPIs, targets vs actuals, conversion | Bets & plan: per-bet thresholds, expected vs plan cash, stage conversion. Command center → *Path to target* |
 | Budgets | Bets & plan: planned cost, spent + committed (effort + delivery at package cost caps), cash per ₹ of cost, live vs plan score |
 | Projected outcomes | Probability-weighted forecast at cutoff, best case, daily cash runway to 17 Apr, Insights → Scenario lab |
@@ -72,6 +73,7 @@ The stretch case beats the 2025 benchmark of ₹20.00L. That benchmark is *confi
 | Changes update analytics, persistently | Every edit recomputes all analytics from the records. State persists in the browser (IndexedDB) across reloads; JSON export and import |
 | **AI copilot** | Panel on every page (**Ctrl/⌘ J**): 20 tools over live data; confirmation cards for tasks, record updates and receipts (§8) |
 | Demonstrate one complete workflow | **Guided demo** button in the top bar (§9) |
+| Easy for a reviewer to follow | The **Tour** button (and a first-visit tour) walks through the product with each panel highlighted; **Start here → Overview** lists every area with *Show me* links |
 | Keep the original data for chatbot testing | Data & settings: download the original workbook, upload a modified one (with a before/after diff), restore the original |
 | Duplicate / partial / after-cutoff receipts | Collections → *Record receipt* with live validation; edge-case steps in the guided demo |
 
@@ -295,8 +297,9 @@ Efficiency bands, by cash per ₹ of added cost: <1× → 1, 1–2× → 2, 2–
 
 | Page | What it does |
 |---|---|
-| **Command center** | Live status strip, cash KPIs with trends, path to target against the four cases, daily cash runway to the cutoff, top risks with one-click tasks, the slot decision card, funnel vs plan, the five bets, collections due in 14 days, activity log |
-| **Pipeline** | Deal board by stage and sortable table; account list with filters and *Add account*. Every deal opens a drawer for stage, payment schedule ("confirmed in writing" dates), invoices and credits, owner and AP contact, next action, tasks and history |
+| **Start here · Overview** | The five areas (Measure, Diagnose, Decide, Execute, AI copilot) with their screens, *Show me* (tour at that step) and *Open* links |
+| **Command center** | Live status strip, cash KPIs with trends, path to target against the four cases, daily cash runway to the cutoff, top risks with one-click tasks, the slot decision card, the funnel chart (prospects → cash, plan-to-date outline, bottleneck, lane picker), the five bets, collections due in 14 days, activity log |
+| **Pipeline** | Deal board by stage and sortable table; per-lane funnel and account list with filters and *Add account*. Every deal opens a drawer for stage, payment schedule ("confirmed in writing" dates), invoices and credits, owner and AP contact, next action, tasks and history |
 | **Collections** | Invoice states (issued, accepted, written date, overdue, partial). The receipt ledger flags duplicates, late credits and reversals. *Record receipt* validates before saving |
 | **Tasks** | Overdue / today / next 7 days / later / done; owners, due dates, linked records; team capacity |
 | **Bets & plan** | Target ladder with gate checks, each bet's thresholds and current decision, budget vs spend, plan vs live ranking, lane funnel, inventory with approvals, rejected ideas |
@@ -308,7 +311,7 @@ Efficiency bands, by cash per ₹ of added cost: <1× → 1, 1–2× → 2, 2–
 
 **Alert rules** (17 types): stalled deals, passed close dates, unfunded premium proposals, schedule lines after the cutoff, tight due dates, missing or unaccepted invoices, overdue or partial payments, late balances, slot decisions, category conflicts, inventory capacity, bet signals, funnel bottlenecks, overdue owners and data gaps. Each alert carries its evidence (record IDs) and, where useful, a ready-to-confirm task.
 
-**Interface.** Light and dark themes with an animated switch, a command palette (**Ctrl/⌘ K**) for pages, records and actions, keyboard-accessible dialogs and reduced-motion support.
+**Interface.** Light and dark themes with an animated switch; a sidebar that collapses to icons (**Ctrl/⌘ B**, remembered); a command palette (**Ctrl/⌘ K**) for pages, records and actions; a spotlight tour that follows the brief (opens once on a first visit, then from the **Tour** button); keyboard-accessible dialogs and reduced-motion support.
 
 ---
 
@@ -319,13 +322,13 @@ Efficiency bands, by cash per ₹ of added cost: <1× → 1, 1–2× → 2, 2–
 ```
 Browser                                                     Server (Next.js route)
 ┌────────────────────────────────────────────┐   POST /api/chat   ┌──────────────────────────────┐
-│ agent loop (src/lib/copilot/agent.ts)       │ ─────────────────► │ holds the Gemini keys         │
+│ agent loop (src/lib/copilot/agent.ts)       │ ─────────────────► │ holds the API keys            │
 │  • sends the conversation                   │   NDJSON stream    │ system prompt + 20 tool specs │
-│  • runs the tools the model asks for        │ ◄───────────────── │ model × key routing, retries  │
+│  • runs the tools the model asks for        │ ◄───────────────── │ OpenRouter first, then Gemini │
 │    against the *current* store data         │                    └──────────────┬───────────────┘
 │  • returns results, repeats until answered  │                                   │
 │  • shows tasks/updates/receipts as cards;   │                                   ▼
-│    nothing changes until the user confirms  │                              Gemini API
+│    nothing changes until the user confirms  │                   OpenRouter  ·  Gemini API
 └────────────────────────────────────────────┘
 ```
 
@@ -347,29 +350,31 @@ Browser                                                     Server (Next.js rout
 
 ### Models, speed and reliability
 
+The server router (`src/lib/llm/server.ts`) tries **OpenRouter first, then Gemini**. OpenRouter speaks the OpenAI message format, so `src/lib/llm/openrouter.ts` translates the conversation both ways; the browser-side loop and the tools are identical for both providers.
+
 | Setting | Value | Why |
 |---|---|---|
-| Primary model | `gemini-3.5-flash` | Best balance of tool use and speed |
-| Fallbacks | `gemini-3-flash-preview` → `gemini-4-hydrogen` → `gemini-2.5-flash` | Used on quota, overload or timeout |
-| Thinking level | `low` | Measured on the first tool step: **39.3 s** at the model default vs **2.0 s** at low, choosing the same tool |
-| Routes | every model × every API key | Free tier is 20 requests per model per key per day; two keys × four models ≈ 160 requests/day |
-| Cooldowns | 429 → skip that model + key until the API's retry time; 503 → skip the model for 30 s | Later requests don't waste round trips |
+| Order | OpenRouter `nvidia/nemotron-3.5-super-vl:free` → `nvidia/nemotron-3-ultra-550b-a55b:free` → `inclusionai/ling-3.2-flash:free` → Gemini `gemini-3.5-flash` → `gemini-3-flash-preview` → `gemini-4-hydrogen` → `gemini-2.5-flash` | The OpenRouter key is on the free tier (no credit), so only free models are used; Gemini takes over when they are rate-limited or busy |
+| OpenRouter model choice | Free tool-capable models tested on the copilot's real first question: nemotron-3.5-super-vl 1.6 s (called KPIs, alerts and bets together), nemotron-3-ultra 2.2 s, ling-3.2-flash 2.2 s, ernie-5.5-flash 1.0 s; gemma-4-31b was rate-limited | Correct tool use and speed |
+| Gemini thinking level | `low` | Measured on the first tool step: **39.3 s** at the default vs **2.0 s** at low for gemini-3.5-flash, choosing the same tool |
+| Routes | every model × every API key | Each pair has its own free quota (Gemini: 20 requests per model per key per day) |
+| Continuity | a new question starts at the top of the chain; the steps of one answer stay on the model that started it | Tool-call ids and Gemini thought signatures stay valid |
+| Cooldowns | 429 → skip that pair until the provider's reset; OpenRouter's daily cap → skip every OpenRouter model; 402 / 404 → skip the model for 30 min; 5xx / timeout → 30 s | Later requests don't waste round trips |
 | Step limit | 10; the last step runs with tools disabled | A long investigation still ends in an answer |
-| API version | `v1beta` | Function calling on 2.x models is only served there |
+| Gemini API version | `v1beta` | Function calling on 2.x models is only served there |
 
-Measured first-step latency with the real prompt and tools: 3-flash-preview 1.5 s, hydrogen 6.2 s at low (34 s at default), 2.5-flash 1.7 s at default. At a fixed 1,024-token budget, 2.5-flash answered *without calling tools*, so it keeps its default.
+### Live evaluation (27 Nov 2026, real APIs, seeded data)
 
-### Live evaluation (27 Nov 2026, real Gemini API, seeded data)
-
-`npm run eval:copilot -- workflow` runs the brief's workflow headlessly through the same server code and tool executors.
+`npm run eval:copilot -- workflow` runs the brief's workflow headlessly through the same server router and tool executors. Run through OpenRouter (nemotron-3.5-super-vl):
 
 | Question | Time | Model calls | What happened |
 |---|---|---|---|
-| Which deal is most at risk of missing the cutoff, and what should we do? | 7.9 s | 3 | Alerts, deal list, overdue invoices and two deals fetched (several in parallel). Picked **Emergent [D21]**: stalled 11 days, no funded brief, ₹60k balance due 20 Apr. Contrasted NEWME's overdue ₹90k [INV-D03-1]. Owner, dates and terms to renegotiate |
-| *Follow-up:* what if All In Capital pays its ₹50k balance on 8 Apr? | 4.1 s | 2 | Ran the scenario and compared offers: recommendation flips to All In Capital, which leads by ₹15,000 (₹1,25,000 vs ₹1,10,000); forecast +₹22,500 |
-| How much sponsorship cash actually cleared the bank in 2025? | 4.0 s | 2 | "The 2025 data cannot answer" this. Names the missing data (no invoices, terms or receipts) and what would answer it. Separates ₹20.00L *confirmed* from cleared |
-| Create a high-priority task for the All In Capital owner… due 18 Mar | 3.8 s | 2 | Drafted the task for Rohan Malhotra linked to [D09] and asked the user to confirm the card; did not claim it was created |
-| Are we on track for ₹20.19L? Show the gap and what closes it. | 15.2 s | 4 | KPIs, gaps via `calculate` (₹6,81,955 vs forecast; ₹1,50,000 even in the best case), gate shortfalls, and the ₹4.77L / ₹5.02L / ₹1.36L levers |
+| Which deal is most at risk of missing the cutoff, and what should we do? | 51.6 s (free-tier queue) | 3 | KPIs, alerts, deal list and two deals. Picked **NEWME [D03]**: signed, ₹90k deposit 3 days overdue, ₹1.50L exposed; owner, dates and a fallback; flagged Moglix [D20] as a second watch |
+| *Follow-up:* what if All In Capital pays its ₹50k balance on 8 Apr? | 10.7 s | 2 | Recommendation flips to All In Capital, which leads by ₹15,000 (₹1,25,000 vs ₹1,10,000); forecast +₹22,500 |
+| How much sponsorship cash actually cleared the bank in 2025? | 11.7 s | 2 | "The data can't answer this": no invoices, terms or receipts, and what would answer it |
+| Create a high-priority task for the All In Capital owner… due 18 Mar | 8.7 s | 2 | Drafted the task for Rohan Malhotra linked to [D09]; "nothing is created until you click Confirm" |
+
+The same workflow on Gemini (gemini-3.5-flash) took 3.8–7.9 s per question with the same conclusions on the what-if, the unanswerable question and the task; it picked Emergent [D21] (stalled, ₹60k due after the cutoff) as the riskiest deal. "Are we on track for ₹20.19L?" took 15.2 s with the gaps computed by `calculate` (₹6,81,955 vs forecast; ₹1,50,000 even in the best case).
 
 The brief says the copilot "will be tested on unfamiliar questions, changed data, calculations and when to say the data cannot answer". Each of those maps to a tested behaviour:
 
@@ -428,13 +433,13 @@ Bugs found during verification and fixed:
 
 ## 11. Setup
 
-Requirements: **Node.js 20.9+** (developed on 24) and npm. A Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey); the free tier works.
+Requirements: **Node.js 20.9+** (developed on 24) and npm. An [OpenRouter](https://openrouter.ai/keys) key and/or a Gemini key from [Google AI Studio](https://aistudio.google.com/apikey); free tiers work.
 
 ```bash
 git clone https://github.com/RoyaleAce/Risa_labs.git
 cd Risa_labs
 npm install
-cp .env.example .env.local      # add GEMINI_API_KEY (and optionally GEMINI_API_KEY2, ...)
+cp .env.example .env.local      # add OPENROUTER_KEY and/or GEMINI_API_KEY (more keys add capacity)
 npm run dev                     # http://localhost:3000
 ```
 
@@ -449,7 +454,10 @@ npm run dev                     # http://localhost:3000
 
 | Variable | Purpose |
 |---|---|
-| `GEMINI_API_KEY`, `GEMINI_API_KEY2`, … | Server-only keys; more keys add capacity |
+| `OPENROUTER_KEY` (or `OPENROUTER_API_KEY`, `…2`, …) | Server-only OpenRouter keys, tried first |
+| `OPENROUTER_MODELS` | OpenRouter models, in order (default: the three free models above) |
+| `COPILOT_PROVIDER_ORDER` | `openrouter,gemini` (default) or `gemini,openrouter` |
+| `GEMINI_API_KEY`, `GEMINI_API_KEY2`, … | Server-only Gemini keys; more keys add capacity |
 | `GEMINI_MODEL` | Primary model |
 | `GEMINI_FALLBACK_MODELS` | Fallback models, in order |
 | `GEMINI_THINKING_LEVEL` | Thinking level for Gemini 3+ models |
@@ -477,7 +485,8 @@ Without a key the whole dashboard and management tool still work; the copilot pa
 | Recharts 3 | Open source | Charts |
 | Zustand + idb-keyval | Open source | State and IndexedDB persistence |
 | SheetJS (xlsx 0.20.3) | Apache-2.0 | Reading the workbook in the browser and the build script |
-| Google Gen AI SDK (`@google/genai`) + Gemini API | Free tier via Google AI Studio (two keys) | Copilot |
+| OpenRouter API | Free tier (free models only) | Copilot, first choice |
+| Google Gen AI SDK (`@google/genai`) + Gemini API | Free tier via Google AI Studio (two keys) | Copilot, fallback |
 | Geist font, lucide icons | Open source | Typography and icons |
 | Vitest, tsx | Open source | Tests and scripts |
 | Python (pandas, PyMuPDF) | Open source | Independent audit of the workbook; reading the strategy PDFs |
@@ -497,7 +506,8 @@ Without a key the whole dashboard and management tool still work; the copilot pa
 
 - **Single-browser persistence.** Data lives in the browser's IndexedDB: durable across reloads, but not shared between people or devices, and there is no login. JSON export and import moves state between browsers. A shared database with authentication (e.g. Supabase) is the next step for a real team.
 - **Simulated 2027 data, assumed probabilities.** Win and collection probabilities are judgement, not calibrated: the 2025 workbook has no receipts to learn from. They are editable and every forecast states that it depends on them.
-- **Gemini free tier.** Twenty requests per model per key per day. The router spreads load over 2 keys × 4 models (~160 requests, roughly 40–50 questions a day). Heavy testing can still exhaust it, and the panel then says so plainly. A billed key removes the limit. Cooldowns are per server instance and reset on a cold start.
+- **Free tiers.** OpenRouter's free models have a daily request cap per account and can queue under load (one answer took 52 s); Gemini allows 20 requests per model per key per day. The router spreads load over 3 OpenRouter models and 2 keys × 4 Gemini models. Heavy testing can still exhaust both, and the panel then says so plainly; a billed key removes the limits. Cooldowns are per server instance and reset on a cold start.
+- **Different models, different emphasis.** Every answer is grounded in the same tools, but wording and judgement calls can differ by model: asked for the riskiest deal, nemotron chose NEWME (overdue deposit) and Gemini chose Emergent (stalled, balance after the cutoff). Both are defensible from the data.
 - **The model can still be wrong.** Mitigations: tool-only numbers, formatted money, the `calculate` tool, citations that open the record, and confirmation before any change. Output is not deterministic, and low thinking trades some depth for speed.
 - **No live integrations.** No email, CRM or bank feed (the brief does not require one). Receipts are entered by hand with transaction IDs and validated.
 - **Scope.** INR and IST only. Designed for desktop and tablet widths.

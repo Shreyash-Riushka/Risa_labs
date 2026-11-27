@@ -511,6 +511,8 @@ const impl: Record<string, Impl> = {
       result: {
         workbook: history.sourceName,
         modified_workbook: !history.isOriginal,
+        // Plain-language headline so models don't conflate partnerships with cash deals.
+        headline: `${s.opportunities.confirmed.count} confirmed partnerships at the snapshot: ${s.opportunities.confirmed.cash} cash-type worth ${inr(s.opportunities.confirmed.cashValueInr)} in confirmed (contract) value and ${s.opportunities.confirmed.inKind} in-kind worth ${inr(s.opportunities.confirmed.inKindValueInr)}. No invoices, payment terms or bank receipts exist, so cleared cash is unknown.`,
         snapshot: opts.asOf,
         strictly_before: !!opts.strict,
         reach: s.reach,

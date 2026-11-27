@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import { Dialog as RD } from "radix-ui";
-import { Activity, Banknote, Building2, CalendarClock, Database, History, LayoutDashboard, ListChecks, ListPlus, MessageSquareText, Moon, PlayCircle, Search, SquareKanban, Sun, Target, Wallet } from "lucide-react";
+import { Activity, Banknote, Building2, CalendarClock, Compass, Database, History, LayoutDashboard, ListChecks, ListPlus, MessageSquareText, Moon, PanelLeft, PlayCircle, Search, SquareKanban, Sun, Target, Wallet } from "lucide-react";
+import { useTour } from "@/components/tour/tourStore";
+import { toggleSidebar } from "@/lib/sidebar";
 import { useStore } from "@/lib/store/store";
 import { switchTheme, useTheme } from "@/lib/theme";
 import { ist } from "@/lib/time";
@@ -14,6 +16,7 @@ import { TaskDialog } from "@/components/domain/TaskDialog";
 import { ReceiptDialog } from "@/components/domain/ReceiptDialog";
 
 const PAGES = [
+  { href: "/start", label: "Start here · Overview", icon: Compass },
   { href: "/", label: "Command center", icon: LayoutDashboard },
   { href: "/pipeline", label: "Pipeline", icon: SquareKanban },
   { href: "/collections", label: "Collections", icon: Wallet },
@@ -87,7 +90,9 @@ export function CommandPalette() {
                   <Item icon={MessageSquareText} label="Ask Copilot" hint="Ctrl J" onSelect={() => run(() => openCopilot(search.trim().length > 3 ? search : undefined))} keywords={["ai", "chat", "analyst", "question"]} />
                   <Item icon={ListPlus} label="New task" onSelect={() => run(() => setTaskOpen(true))} keywords={["create", "todo", "follow up"]} />
                   <Item icon={Banknote} label="Record bank credit" onSelect={() => run(() => setReceiptOpen(true))} keywords={["receipt", "payment", "cash", "collect"]} />
-                  <Item icon={PlayCircle} label="Open guided demo" onSelect={() => run(() => setDemoOpen(true))} keywords={["walkthrough", "tour"]} />
+                  <Item icon={Compass} label="Take the product tour" onSelect={() => run(() => useTour.getState().start(1))} keywords={["tour", "help", "overview", "guide", "start"]} />
+                  <Item icon={PlayCircle} label="Open guided demo" onSelect={() => run(() => setDemoOpen(true))} keywords={["walkthrough", "workflow"]} />
+                  <Item icon={PanelLeft} label="Collapse or expand the sidebar" hint="Ctrl B" onSelect={() => run(() => toggleSidebar())} keywords={["sidebar", "navigation", "compact"]} />
                   <Item icon={theme === "dark" ? Sun : Moon} label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} onSelect={() => run(() => switchTheme(theme === "dark" ? "light" : "dark"))} keywords={["theme", "appearance"]} />
                   <Item icon={CalendarClock} label="Clock: demo default (15 Mar, 18:00)" onSelect={() => run(() => setNow(ist(2027, 3, 15, 18)))} keywords={["time", "simulation", "reset"]} />
                   <Item icon={CalendarClock} label="Clock: just after the cutoff (17 Apr, 12:00)" onSelect={() => run(() => setNow(ist(2027, 4, 17, 12)))} keywords={["time", "simulation", "late"]} />

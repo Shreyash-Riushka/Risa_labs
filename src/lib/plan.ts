@@ -173,10 +173,10 @@ export function betScore(cashInr: INR, costInr: INR, feasibility: number, maxCas
 /** Ideas deliberately deprioritised or rejected (Slide 2 trade-offs, README). */
 export const REJECTED_IDEAS = [
   { idea: "Scaling broad cold outreach (email/LinkedIn) before the 50-account test passes", reason: "2025 direct and revival campaigns converted 0 of 21 cash proposals; one extra cold signing per 100 accounts at the 1% assumption." },
-  { idea: "Selling earned media, broad database access or unconfirmed third-party assets", reason: "Not deliverable or verifiable; excluded from the sellable menu in Step 1." },
+  { idea: "Selling earned media, broad database access or unconfirmed third-party assets", reason: "Not deliverable or verifiable, so it is not offered to sponsors." },
   { idea: "Counting in-kind support (credits, samples, prizes) toward the target", reason: "The KPI is cleared cash; in-kind is tracked separately." },
-  { idea: "Discounting below the package floor to close a deal", reason: "Floors protect ≥65% contribution at cost caps; remove an asset or offer a smaller package instead (Step 3)." },
-  { idea: "Pricing on estimated impressions or unverified reach claims", reason: "Sponsors buy measurable outcomes; reach claims from proposals are unverified (Research baseline)." },
+  { idea: "Discounting below the package floor to close a deal", reason: "Price floors protect at least 65% margin after delivery costs; remove an asset or offer a smaller package instead." },
+  { idea: "Pricing on estimated impressions or unverified reach claims", reason: "Sponsors buy measurable outcomes, and reach figures in past proposals are unverified." },
 ];
 
 /* ---------------------------------------------------------------- */

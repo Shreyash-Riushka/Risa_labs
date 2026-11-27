@@ -58,25 +58,26 @@ export default function TasksPage() {
 
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="space-y-4">
+      <div className="space-y-4" data-tour="task-list">
         <div className="flex flex-wrap items-center gap-2">
           <Segmented<View> value={view} onChange={setView} options={[{ value: "open", label: "Open" }, { value: "done", label: "Done" }, { value: "all", label: "All" }]} />
-          <div className="relative">
+          {/* The search box takes the spare width, so the row (and New task) stays on one line. */}
+          <div className="relative flex-1" style={{ minWidth: 130 }}>
             <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-3" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tasks" className="w-[200px] pl-8" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tasks" className="w-full pl-8" />
           </div>
-          <Select value={owner} onChange={(e) => setOwner(e.target.value)} className="w-[170px]">
+          <Select value={owner} onChange={(e) => setOwner(e.target.value)} style={{ width: 150 }}>
             <option value="all">All owners</option>
             {team.team.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </Select>
-          <Select value={source} onChange={(e) => setSource(e.target.value)} className="w-[150px]">
+          <Select value={source} onChange={(e) => setSource(e.target.value)} style={{ width: 140 }}>
             <option value="all">All sources</option>
             <option value="copilot">From Copilot</option>
             <option value="alert">From alerts</option>
             <option value="manual">Manual</option>
             <option value="seed">Imported</option>
           </Select>
-          <Button className="ml-auto" variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setNewOpen(true)}>New task</Button>
+          <Button className="shrink-0" variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setNewOpen(true)}>New task</Button>
         </div>
 
         {groups.length === 0 && <Card className="px-4 py-12 text-center text-[13px] text-ink-3">No tasks match these filters.</Card>}
@@ -127,8 +128,8 @@ export default function TasksPage() {
       </div>
 
       <div className="space-y-4">
-        <Card>
-          <CardHeader icon={<Users />} title="Team capacity" description="Last 7 days vs the Step 4 limits (15 new accounts and 3 meeting slots per owner per week)." />
+        <Card data-tour="capacity">
+          <CardHeader icon={<Users />} title="Team capacity" description="Last 7 days against weekly limits (15 new accounts and 3 meetings per owner)." />
           <div className="space-y-3 px-4 pb-4">
             {m.workload.map((w) => (
               <div key={w.memberId} className="rounded-lg border border-line px-3 py-2.5">

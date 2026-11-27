@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { fallbackModels, isConfigured, primaryModel, streamChat } from "@/lib/gemini/server";
+import { copilotStatus, streamChat } from "@/lib/llm/server";
 import type { GeminiContent, StreamEvent } from "@/lib/copilot/types";
 
 export const maxDuration = 60;
@@ -22,7 +22,7 @@ function rateLimited(ip: string): boolean {
 /** Health check used by the UI to show whether the copilot is configured. */
 export async function GET() {
   await connection();
-  return Response.json({ configured: isConfigured(), model: primaryModel(), fallbacks: fallbackModels() });
+  return Response.json(copilotStatus());
 }
 
 export async function POST(req: Request) {

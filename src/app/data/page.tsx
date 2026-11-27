@@ -61,7 +61,7 @@ function WorkbookCard() {
   const nxt = pending ? historySnapshot(pending, openingSnapshot(pending)) : null;
 
   return (
-    <Card>
+    <Card data-tour="workbook">
       <CardHeader icon={<FileSpreadsheet />} title="2025 sponsor workbook" description="The original stays bundled and downloadable. Upload a modified copy to test changed data — every benchmark and the copilot switch to it." />
       <div className="space-y-3 px-4 pb-4">
         {history && (
@@ -188,7 +188,7 @@ function ModelCard() {
     </div>
   );
   return (
-    <Card>
+    <Card data-tour="assumptions">
       <CardHeader icon={<SlidersHorizontal />} title="Forecast model assumptions" description="Labelled assumptions, not facts. Change them and every forecast, gate, bet score and copilot answer recomputes." actions={<Button size="sm" variant="ghost" icon={<RotateCcw className="size-3.5" />} onClick={() => { update(DEFAULT_MODEL); toast.success("Defaults restored"); }}>Restore defaults</Button>} />
       <div className="grid gap-5 border-t border-line px-4 py-4 lg:grid-cols-3">
         <div className="space-y-3">
@@ -226,7 +226,7 @@ function ModelCard() {
 function RegisterCard() {
   const tone = { fact: "good", assumption: "warn", simulated: "info", open: "bad" } as const;
   return (
-    <Card className="overflow-hidden">
+    <Card data-tour="register" className="overflow-hidden">
       <CardHeader icon={<BookMarked />} title="Assumptions register" description="What is recorded fact, what is a planning assumption, what is simulated and what is still open. The copilot reads the same register." />
       <div className="overflow-x-auto">
         <table className="w-full min-w-[820px] text-[12.5px]">

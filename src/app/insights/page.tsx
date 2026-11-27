@@ -25,20 +25,31 @@ export default function InsightsPage() {
   return (
     <div className="space-y-5">
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <Card className="overflow-hidden">
+        <Card data-tour="diagnosis" className="flex flex-col overflow-hidden">
           <CardHeader icon={<TriangleAlert />} tone="bad" title="Diagnosis" description="Every alert is computed from records, carries its evidence IDs and a recommended next action." />
           <div className="border-t border-line px-4 py-2.5">
             <Segmented<Cat> value={cat} onChange={setCat} size="xs" options={cats.map((c) => ({ value: c, label: <span className="capitalize">{c} <span className="num text-ink-3">{c === "all" ? m.alerts.length : m.alerts.filter((a) => a.category === c).length}</span></span> }))} />
           </div>
-          <div className="border-t border-line">
-            {alerts.map((a, i) => <AlertRow key={a.id} alert={a} index={i} />)}
-            {alerts.length === 0 && <div className="px-4 py-10 text-center text-[12.5px] text-ink-3">Nothing flagged in this category.</div>}
+          {/* The list fills the card's height (set by the column beside it) and scrolls inside,
+              so the page stays compact with no empty space. Inline styles keep it independent of
+              newly compiled utility classes. */}
+          <div className="border-t border-line" style={{ position: "relative", flex: "1 1 auto", minHeight: 440 }}>
+            <div style={{ position: "absolute", inset: 0, overflowY: "auto", overscrollBehavior: "contain" }}>
+              {alerts.map((a, i) => <AlertRow key={a.id} alert={a} index={i} />)}
+              {alerts.length === 0 && <div className="px-4 py-10 text-center text-[12.5px] text-ink-3">Nothing flagged in this category.</div>}
+            </div>
+          </div>
+          <div className="flex items-center justify-between border-t border-line bg-panel-2/60 px-4 py-2 text-[11.5px] text-ink-3">
+            <span>
+              {alerts.length} {alerts.length === 1 ? "item" : "items"} · ranked by severity and cash at stake
+            </span>
+            {alerts.length > 4 && <span>Scroll for more</span>}
           </div>
         </Card>
         <div className="space-y-5">
           <SlotDecisionCard slot="founder" />
-          <Card>
-            <CardHeader icon={<SlidersHorizontal />} title="Sensitivity of the forecast" description="How far the cutoff forecast moves when one assumption changes (Slide 1 sensitivities)." />
+          <Card data-tour="sensitivity">
+            <CardHeader icon={<SlidersHorizontal />} title="Sensitivity of the forecast" description="How far the cutoff forecast moves when one assumption changes." />
             <div className="px-4 pb-4"><Tornado items={m.sensitivities} /></div>
           </Card>
           {m.conflicts.length > 0 && (
@@ -97,7 +108,7 @@ function ScenarioLab() {
   const describe = (c: ScenarioChange) => (c.type === "move_due" ? `Move ${names.deal(c.dealId)} ${c.label} to ${c.newDueAt.slice(0, 10)}` : c.type === "drop_deal" ? `Drop ${names.deal(c.dealId)}` : c.type === "award_slot" ? `Award ${c.slotId} slot to ${names.deal(c.dealId)}` : c.type);
 
   return (
-    <Card>
+    <Card data-tour="scenario">
       <CardHeader
         icon={<FlaskConical />}
         tone="accent"
@@ -212,7 +223,7 @@ function WhatChanged() {
   const weeks = m.trend;
   const maxCash = Math.max(1, ...weeks.map((w) => w.cashInr));
   return (
-    <Card className="overflow-hidden">
+    <Card data-tour="what-changed" className="overflow-hidden">
       <CardHeader icon={<CalendarRange />} title="What changed, week by week" description="Cumulative funnel and cleared cash at each week's end, with the week's change. The last row is the current partial week." />
       <div className="overflow-x-auto">
         <table className="w-full min-w-[820px] text-[12.5px]">

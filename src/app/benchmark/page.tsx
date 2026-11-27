@@ -8,7 +8,7 @@ import { fmtDate, parseLocalInput, toDateInput } from "@/lib/time";
 import { useChartColors } from "@/lib/theme";
 import { ORIGINAL_XLSX_URL } from "@/lib/workbook/original";
 import { Badge, Button, Card, CardHeader, Input, Skeleton, Stat, cn } from "@/components/ui/primitives";
-import { FunnelBars } from "@/components/charts/FunnelBars";
+import { FunnelChart } from "@/components/charts/FunnelChart";
 
 export default function BenchmarkPage() {
   const [asOf, setAsOf] = useState<string | null>(null);
@@ -62,14 +62,14 @@ export default function BenchmarkPage() {
         <Card>
           <CardHeader icon={<ChartColumn />} title="2025 funnel" description="Distinct brands at each step (stable IDs, deduplicated)." />
           <div className="px-4 pb-5">
-            <FunnelBars
-              rows={[
-                { key: "b", label: "Brands in extract", actual: s.totals.brands, planToDate: s.totals.brands, plan: s.totals.brands },
-                { key: "c", label: "Reached by outreach", actual: s.reach.brandsContacted, planToDate: s.reach.brandsContacted, plan: s.totals.brands },
-                { key: "r", label: "Replied", actual: s.replies.brandsReplied, planToDate: s.replies.brandsReplied, plan: s.totals.brands },
-                { key: "m", label: "Meeting held", actual: s.meetings.brandsHeld, planToDate: s.meetings.brandsHeld, plan: s.totals.brands },
-                { key: "p", label: "Reached proposal", actual: s.opportunities.reachedProposal, planToDate: s.opportunities.reachedProposal, plan: s.totals.brands },
-                { key: "k", label: "Confirmed", actual: s.opportunities.confirmed.count, planToDate: s.opportunities.confirmed.count, plan: s.totals.brands },
+            <FunnelChart
+              stages={[
+                { key: "b", label: "Brands in extract", actual: s.totals.brands },
+                { key: "c", label: "Reached by outreach", actual: s.reach.brandsContacted },
+                { key: "r", label: "Replied", actual: s.replies.brandsReplied },
+                { key: "m", label: "Meeting held", actual: s.meetings.brandsHeld },
+                { key: "p", label: "Reached proposal", actual: s.opportunities.reachedProposal },
+                { key: "k", label: "Confirmed", actual: s.opportunities.confirmed.count },
               ]}
             />
             <p className="mt-3 text-[11.5px] leading-relaxed text-ink-3">
@@ -78,9 +78,9 @@ export default function BenchmarkPage() {
           </div>
         </Card>
 
-        <Card>
+        <Card className="flex flex-col">
           <CardHeader icon={<ChartColumn />} title="Deal-size distribution" description="Confirmed cash-type deals, by size band." />
-          <div className="h-[230px] px-2">
+          <div className="px-2" style={{ flex: "1 1 auto", minHeight: 230 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={hist} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke={c.grid} vertical={false} />
@@ -128,27 +128,31 @@ export default function BenchmarkPage() {
       </Card>
 
       <div className="grid gap-5 xl:grid-cols-3">
-        <Card>
+        <Card className="flex flex-col">
           <CardHeader icon={<Building2 />} title="By industry" description="Brands in the extract vs confirmed cash." />
-          <table className="w-full text-[12.5px]">
+          {/* Rows share the card's full height so it lines up with the cards beside it. */}
+          <div style={{ flex: "1 1 auto" }}>
+          <table className="w-full text-[12.5px]" style={{ height: "100%" }}>
             <tbody>
               {s.byIndustry.map((r) => (
                 <tr key={r.industry} className="border-t border-line">
                   <td className="px-4 py-2 text-ink-2">{r.industry}</td>
-                  <td className="num px-2 py-2 text-right text-ink-3">{r.brands} brands</td>
+                  <td className="num px-2 py-2 text-right text-ink-3">{r.brands} {r.brands === 1 ? "brand" : "brands"}</td>
                   <td className="num px-2 py-2 text-right text-ink-2">{r.cashConfirmed}</td>
                   <td className="num px-4 py-2 text-right font-medium text-ink">{inrc(r.confirmedCashInr)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
+          <IndustrySummary rows={s.byIndustry} />
         </Card>
         <Card>
           <CardHeader icon={<CalendarClock />} title="Confirmation timing" description="Winning cash deals only; procurement and remittance time are not in the data." />
           <div className="space-y-2 px-4 pb-4 text-[12.5px]">
             <Row k="Median first stage → confirmed" v={`${s.timing.medianFirstToConfirmDays ?? "—"} days`} />
             <Row k="Median proposal → confirmed" v={`${s.timing.medianProposalToConfirmDays ?? "—"} days`} />
-            {Object.entries(s.timing.confirmationsByMonth).map(([mth, n]) => <Row key={mth} k={`Confirmed in ${new Date(`${mth}-01`).toLocaleString("en-IN", { month: "long" })}`} v={`${n} deals`} />)}
+            {Object.entries(s.timing.confirmationsByMonth).map(([mth, n]) => <Row key={mth} k={`Confirmed in ${new Date(`${mth}-01`).toLocaleString("en-IN", { month: "long" })}`} v={`${n} ${n === 1 ? "deal" : "deals"}`} />)}
             {(["14", "21", "30"] as const).map((d) => <Row key={d} k={`Confirmed ≥${d} days before opening`} v={`${s.timing.confirmedAtLeastDaysBefore[d].n} · ${inrc(s.timing.confirmedAtLeastDaysBefore[d].valueInr)}`} />)}
             <div className="mt-2 rounded-lg border border-line bg-inset px-3 py-2 text-[12px] leading-relaxed text-ink-2">
               Stress test: at 60% due 7 days and 40% due 21 days after confirmation, <b className="num text-ink">{inrc(s.timing.dueByOpeningAt6040Inr)}</b> would have been due by opening — a model, not an observed receipt.
@@ -189,4 +193,28 @@ function buckets(values: number[]) {
   const sorted = [...values].sort((a, b) => a - b);
   const med = sorted.length ? (sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2) : 0;
   return labels.map((label, i) => ({ label, n: values.filter((v) => v >= edges[i] && v < edges[i + 1]).length, median: med >= edges[i] && med < edges[i + 1] }));
+}
+
+/** How concentrated confirmed cash was across industries. */
+function IndustrySummary({ rows }: { rows: { industry: string; brands: number; cashConfirmed: number; confirmedCashInr: number }[] }) {
+  const total = rows.reduce((a, r) => a + r.confirmedCashInr, 0);
+  const top = [...rows].sort((a, b) => b.confirmedCashInr - a.confirmedCashInr).slice(0, 3);
+  const topShare = total ? top.reduce((a, r) => a + r.confirmedCashInr, 0) / total : 0;
+  const brands = rows.reduce((a, r) => a + r.brands, 0);
+  const deals = rows.reduce((a, r) => a + r.cashConfirmed, 0);
+  return (
+    <div className="border-t border-line bg-panel-2/60 px-4 py-3 text-[12px] leading-snug text-ink-2">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-ink-3">Total</span>
+        <span className="num text-ink">
+          {brands} brands · {deals} cash deals · <b className="font-semibold">{inrc(total)}</b>
+        </span>
+      </div>
+      {top.length > 0 && total > 0 && (
+        <div className="mt-1.5">
+          The top {top.length} industries ({top.map((r) => r.industry).join(", ")}) brought <b className="num font-semibold text-ink">{Math.round(topShare * 100)}%</b> of confirmed cash.
+        </div>
+      )}
+    </div>
+  );
 }

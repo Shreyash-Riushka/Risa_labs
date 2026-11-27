@@ -1,23 +1,28 @@
 /**
- * Headless copilot evaluation against the real Gemini API, using the same server proxy code
- * and the same tool executors the browser uses (over the seed data + original 2025 workbook).
+ * Headless copilot evaluation against the real providers (OpenRouter first, then Gemini), using
+ * the same server router and the same tool executors the browser uses (over the seed data +
+ * original 2025 workbook).
  *
- *   npx tsx --conditions=react-server scripts/copilot-eval.ts [workflow|analysis|all]
+ *   npx tsx --conditions=react-server scripts/copilot-eval.ts [workflow|analysis|ontrack|all]
  *
- * Reads GEMINI_API_KEY* / GEMINI_MODEL from .env.local. Prints each answer with its tool trace
- * and the route (model#key-slot) that served each step. Never prints key values.
+ * Reads keys and model settings from .env.local and .env (as Next.js does). Prints each answer
+ * with its tool trace and the route (provider:model#key-slot) per step. Never prints key values.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { buildSeed } from "../src/lib/seed/seed";
 import { executeTool } from "../src/lib/copilot/tools";
-import { streamChat } from "../src/lib/gemini/server";
+import { streamChat } from "../src/lib/llm/server";
 import type { GeminiContent, GeminiPart, StreamEvent } from "../src/lib/copilot/types";
 import type { HistoryDataset } from "../src/lib/types";
 import { fmtLong } from "../src/lib/time";
 
-for (const line of readFileSync(".env.local", "utf8").split(/\r?\n/)) {
-  const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*["']?([^"'\r\n]*)["']?\s*$/);
-  if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
+// Same precedence as Next.js: .env.local overrides .env.
+for (const file of [".env.local", ".env"]) {
+  if (!existsSync(file)) continue;
+  for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*["']?([^"'\r\n]*)["']?\s*$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
+  }
 }
 
 const MAX_STEPS = 10;

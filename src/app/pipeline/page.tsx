@@ -11,6 +11,7 @@ import { diffDays, fmtDay, fmtRelative, isBefore, toMs } from "@/lib/time";
 import { STAGE } from "@/lib/labels";
 import { SECTORS, PACKAGES } from "@/lib/plan";
 import { accountStage } from "@/lib/engine/funnel";
+import { LiveFunnel } from "@/components/charts/FunnelChart";
 import type { Account, DealStage, SectorCode, SourceType } from "@/lib/types";
 import { Badge, Button, Card, Field, Input, Segmented, Select, cn } from "@/components/ui/primitives";
 import { Modal } from "@/components/ui/overlay";
@@ -114,7 +115,7 @@ function Deals() {
 
       {view === "board" ? (
         <LayoutGroup>
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5" data-tour="deal-board">
             {BOARD.map((stage) => {
               const col = sorted.filter((r) => r.d.stage === stage);
               const st = STAGE[stage];
@@ -238,6 +239,7 @@ const ACCOUNT_STAGES = ["all", "contacted", "positive_reply", "neutral_reply", "
 
 function Accounts() {
   const db = useStore((s) => s.db);
+  const m = useModel();
   const team = useTeam();
   const focus = useQueryParam("focus");
   const [lane, setLane] = useState("all");
@@ -265,6 +267,11 @@ function Accounts() {
 
   return (
     <>
+      <Card className="px-4 pb-4 pt-4" data-tour="pipeline-funnel">
+        <div className="mb-1 text-[13.5px] font-semibold tracking-[-0.01em] text-ink">Growth funnel by lane</div>
+        <div className="mb-3 text-[12px] text-ink-3">Pick a lane to see one campaign&apos;s funnel against its plan. The account list below shows every account at its current step.</div>
+        <LiveFunnel m={m} />
+      </Card>
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-3" />

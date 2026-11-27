@@ -8,6 +8,8 @@
 ------------------------------------------------------------------- */
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Icon-only sidebar: set on <html data-sidebar="collapsed"> before first paint. */
+@custom-variant collapsed (&:where([data-sidebar="collapsed"] *));
 
 @theme inline {
   --color-bg: var(--bg);
@@ -258,4 +260,33 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator { cursor: pointe
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Tour targets land below the sticky top bar when scrolled into view. */
+[data-tour] {
+  scroll-margin-top: 88px;
+  scroll-margin-bottom: 16px;
+}
+
+/* Tour: highlight and card content fade in when a step starts. */
+@keyframes tour-fade {
+  from {
+    opacity: 0;
+  }
+}
+.tour-fade-in {
+  animation: tour-fade 0.22s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-fade-in {
+    animation: none;
+  }
+}
+
+/* The tour steps aside the instant a dialog, drawer or menu opens (before React re-renders);
+   the tour component then shows its "paused" pill and resumes when it closes. */
+body:has([role="dialog"]:not([data-tour-card]):not([data-state="closed"])) [data-tour-layer],
+body:has([role="alertdialog"]:not([data-state="closed"])) [data-tour-layer],
+body:has([role="menu"]:not([data-state="closed"])) [data-tour-layer] {
+  display: none;
 }
