@@ -431,7 +431,8 @@ Bugs found during verification and fixed:
 Requirements: **Node.js 20.9+** (developed on 24) and npm. A Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey); the free tier works.
 
 ```bash
-cd growth-center
+git clone https://github.com/RoyaleAce/Risa_labs.git
+cd Risa_labs
 npm install
 cp .env.example .env.local      # add GEMINI_API_KEY (and optionally GEMINI_API_KEY2, ...)
 npm run dev                     # http://localhost:3000
@@ -455,7 +456,7 @@ npm run dev                     # http://localhost:3000
 
 **Deploy (Vercel):**
 
-1. Import the repository and set the root directory to `growth-center`.
+1. Import the repository (the app is at the repository root; no root-directory setting is needed).
 2. Add the environment variables above.
 3. Deploy.
 
